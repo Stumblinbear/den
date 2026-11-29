@@ -30,6 +30,10 @@ minor bump may change behavior.
 - `code-architecture` is less than half its old length, with the same rules.
 - The quality reviewer flags a mechanism built from scratch for a problem that's
   already solved, and recommends a prior-art check.
+- `prior-art-check` reports research instead of a verdict: what the sources
+  agree on, each established option with what it buys, what it costs and what
+  its users were aiming for, and how the approach you lean toward compares,
+  leaving the choice to you.
 - `writing-a-skill` asks a configure skill for what each feature does, not how
   it works.
 - `code-architecture` has Claude decide which module a file belongs in before
