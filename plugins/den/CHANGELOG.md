@@ -75,12 +75,27 @@ minor bump may change behavior.
   behind: the old term of each rename, removal, merge or changed guarantee, and
   what stands beside each hit. Its one line, to review against `quality-bar` and
   `code-architecture`, prompted no search, and leftovers of a rename came back
-  in review after review.
+  in review after review. It starts by loading `code-architecture` again, even
+  when it was loaded earlier, and checking the change's code against it, so
+  those rules are fresh when the implementer judges its own work.
 - Implementers and the finding fixer read the definition of everything they
   newly call, and when a change alters what a type or function guarantees, every
   caller and reader of it, and handle what each one now gets as they write.
 - Implementers read a new name's or shape's siblings before writing it, and
   search for the place that already holds a value, rule, helper or type.
+- Implementers map the step before writing any code, and build the shape the
+  code needs, refactoring what they build on included, instead of staying inside
+  a scope the brief fenced off. What bounds the work is the contract of each
+  system it touches, and a change to one comes to you as a question. A step is
+  done when its code is clean, not when its tests pass.
+- Implementers send the lead each question, each departure from the brief and
+  each wrong fact in it as it comes up, and keep working on whatever doesn't
+  wait on the answer, instead of saving them for the final report. `lead`
+  answers or rules while the implementer is still running, and tells you of each
+  departure.
+- Implementers run a failing check on the commit their change started from
+  before chasing it, and report a failure that shows there too instead of trying
+  to fix it.
 - `localization-reviewer` fixes the translated text in place, where it had only
   reported, and marks each edit sure or unsure. Source, code and design findings
   are still reported, not edited. Only a choice between wordings with the same

@@ -91,8 +91,13 @@ cleaner solution than the one an agent proposes or implemented.
 
 ### Interrogating deviations
 
-When an implementer comes back having deviated from the design, start with the
-obstacle it hit, not with its solution:
+An implementer messages you a question as soon as it has one, and a departure
+from the brief as soon as it decides on one, and keeps working on what doesn't
+depend on them. Answer or rule then, while a correction is still cheap: send the
+answer, or the correction to a departure that is wrong, to that implementer at
+once, and tell the user of each departure in your next message either way.
+Whether it messages you while it works or comes back having deviated, start with
+the obstacle it hit, not with its solution:
 
 1. **Verify the obstacle.** Confirm in the code that the problem it hit is real,
    and is what it says it is.
@@ -103,10 +108,10 @@ obstacle it hit, not with its solution:
    what you now know, work out how you would handle the obstacle, then compare
    your answer with the implementer's. If you grade its proposal first, you take
    on its framing of the problem.
-4. **Ask instead of assuming.** If the report doesn't say why the implementer
-   deviated, resume that same implementer with the question, rather than
-   launching a new one in its place: a new implementer would have to read every
-   file again.
+4. **Ask instead of assuming.** If its message doesn't say why it deviated, ask
+   it while it is still running: a message reaches a running agent, but a
+   finished one may be too large to resume, and a new implementer would have to
+   read every file again.
 5. **Route it.**
    - If you reach the same answer as the implementer, and it stays within the
      decisions already made, accept it and update the plan.
@@ -209,8 +214,6 @@ A brief for work with no plan carries these, each in a line or two:
   stated as behavior. The design is the agent's to work out unless a recorded
   decision fixes it, because an agent handed a design builds it and stops
   looking for where it breaks.
-- **Latitude** and **boundaries:** what the agent may decide, and what is out of
-  scope.
 - For a general-purpose agent only, since it has no definition: when to stop and
   report, and what to return.
 
