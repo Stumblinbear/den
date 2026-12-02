@@ -7,6 +7,8 @@ a minor bump may change behavior.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-02
+
 ### Added
 
 - A session can be turned quiet while nobody is watching it. While
@@ -423,7 +425,8 @@ a minor bump may change behavior.
   instead of the `RESUME_GATE_LARGE_TOKENS` and `RESUME_GATE_COLD_TOKENS`
   environment variables den 0.1.0 read; neither is consulted any more.
 
-[Unreleased]: https://github.com/Stumblinbear/den/compare/context-budget--v0.6.0...HEAD
+[Unreleased]: https://github.com/Stumblinbear/den/compare/context-budget--v0.7.0...HEAD
+[0.7.0]: https://github.com/Stumblinbear/den/compare/context-budget--v0.6.0...context-budget--v0.7.0
 [0.6.0]: https://github.com/Stumblinbear/den/compare/context-budget--v0.5.0...context-budget--v0.6.0
 [0.5.0]: https://github.com/Stumblinbear/den/compare/context-budget--v0.4.0...context-budget--v0.5.0
 [0.4.0]: https://github.com/Stumblinbear/den/compare/context-budget--v0.3.0...context-budget--v0.4.0
