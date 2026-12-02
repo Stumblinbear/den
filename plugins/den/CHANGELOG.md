@@ -7,6 +7,8 @@ minor bump may change behavior.
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-02
+
 ### Added
 - Autonomy mode: `/den:autonomy-start` lets the session carry on without you,
   making its own decisions, launches and commits and recording each for your
@@ -966,7 +968,8 @@ Initial release.
 - The `flag-review` and `comment-review` skills render the review scope through
   a shared `diff-scope.sh` helper and inline the diff when it fits.
 
-[Unreleased]: https://github.com/Stumblinbear/den/compare/den--v0.11.0...HEAD
+[Unreleased]: https://github.com/Stumblinbear/den/compare/den--v0.12.0...HEAD
+[0.12.0]: https://github.com/Stumblinbear/den/compare/den--v0.11.0...den--v0.12.0
 [0.11.0]: https://github.com/Stumblinbear/den/compare/den--v0.10.0...den--v0.11.0
 [0.10.0]: https://github.com/Stumblinbear/den/compare/den--v0.9.0...den--v0.10.0
 [0.9.0]: https://github.com/Stumblinbear/den/compare/den--v0.8.0...den--v0.9.0
