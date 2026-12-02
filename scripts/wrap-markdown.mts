@@ -114,7 +114,9 @@ function fill(text: string, first: string, rest: string): string[] {
 
 /** `source` with its paragraphs and list items wrapped. */
 function wrapMarkdown(source: string): string {
-	const input = source.split("\n");
+	// A CRLF line keeps its `\r` under a split on `\n` alone, so frontmatter's
+	// `---` would go unrecognized and its keys be wrapped as a paragraph.
+	const input = source.split(/\r?\n/);
 	const output: string[] = [];
 	const at = (n: number): string => input[n] ?? "";
 	let i = 0;
