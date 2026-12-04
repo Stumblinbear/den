@@ -35,10 +35,10 @@
 	},
 	"include": [
 		"lib/**/*.mts",
-		"plugins/*/hooks/**/*.mts",
-		"plugins/*/lib/**/*.mts",
-		"plugins/*/scripts/**/*.mts",
-		"plugins/*/tests/**/*.mts",
+		"src/*/hooks/**/*.mts",
+		"src/*/lib/**/*.mts",
+		"src/*/scripts/**/*.mts",
+		"src/*/tests/**/*.mts",
 		"tests/**/*.mts",
 		"scripts/**/*.mts",
 		".github/scripts/**/*.mts"

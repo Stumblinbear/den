@@ -1,0 +1,6 @@
+{
+  "name": "den",
+  "version": "0.12.0",
+  "description": "Den engineering skills, standing agents, and gated reviews.",
+  "skills": "./skills/"
+}

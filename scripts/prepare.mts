@@ -9,7 +9,7 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const PLUGINS = join(ROOT, "plugins");
+const PLUGINS = join(ROOT, "src");
 
 // Neither step is worth failing an install over: a tarball or an archive
 // export has no git directory, and a plugin whose dependencies did not install

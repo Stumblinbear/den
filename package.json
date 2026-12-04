@@ -9,18 +9,22 @@
 	},
 	"scripts": {
 		"prepare": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/prepare.mts",
-		"check": "biome ci . && tsc --noEmit && node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/plugin-lib.mts --check && node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/agent-variants.mts --check",
+		"check": "biome ci . && tsc --noEmit && node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/plugin-lib.mts --check && node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/agent-variants.mts --check && node scripts/build.mjs --check",
 		"fix": "biome check --write . && node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/wrap-markdown.mts",
 		"typecheck": "tsc --noEmit",
 		"plugin-lib": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/plugin-lib.mts",
 		"agent-variants": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/agent-variants.mts",
 		"plugin-refresh": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/plugin-refresh.mts",
-		"test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test \"tests/*.test.mts\" && npm --prefix plugins/context-budget test && npm --prefix plugins/den test && npm --prefix plugins/model-prompts test"
+		"test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test \"tests/*.test.mts\" && npm --prefix src/context-budget test && npm --prefix src/den test && npm --prefix src/model-prompts test",
+		"build": "node scripts/build.mjs",
+		"preplugin-refresh": "npm run build"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.5.12",
 		"@types/node": "22.20.1",
+		"handlebars": "4.7.10",
 		"smol-toml": "1.8.0",
-		"typescript": "7.0.2"
+		"typescript": "7.0.2",
+		"yaml": "2.8.3"
 	}
 }

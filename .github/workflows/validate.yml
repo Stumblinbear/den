@@ -21,7 +21,7 @@ jobs:
         run: npm install -g @anthropic-ai/claude-code@2.1.259
       - name: Validate plugin manifests
         run: |
-          for dir in plugins/*/; do
+          for dir in dist/claude/*/; do
             claude plugin validate "${dir%/}"
           done
       - name: Validate marketplace manifest

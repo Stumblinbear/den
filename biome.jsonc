@@ -8,13 +8,14 @@
 	"files": {
 		"includes": [
 			"**",
+			"!dist",
 			"!**/package-lock.json",
 			// A workflow script is the body of a function, with a top-level
 			// return, which Biome cannot parse as a module.
-			"!plugins/*/workflows",
+			"!src/*/workflows",
 			"!.claude/workflows",
 			// Vendored marked stays byte for byte as its authors publish it.
-			"!plugins/den/lib/plan/marked.min.js"
+			"!src/den/lib/plan/marked.min.js"
 		],
 		"ignoreUnknown": true
 	},

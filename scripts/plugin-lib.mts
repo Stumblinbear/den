@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const LIB = join(ROOT, "lib");
-const PLUGIN_DIR = join(ROOT, "plugins");
+const PLUGIN_DIR = join(ROOT, "src");
 
 // Every plugin starts its entries through the launcher and reads what Claude
 // Code writes on their stdin, so every plugin takes those. The configuration
@@ -148,7 +148,7 @@ const unlisted = (): readonly string[] =>
 				entry.isDirectory() &&
 				!PLUGINS.some((plugin) => plugin.name === entry.name),
 		)
-		.map((entry) => `plugins/${entry.name} is not listed in this script`);
+		.map((entry) => `src/${entry.name} is not listed in this script`);
 
 function copy(): void {
 	for (const plugin of PLUGINS) {

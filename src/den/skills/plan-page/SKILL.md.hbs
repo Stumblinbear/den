@@ -1,0 +1,37 @@
+---
+name: plan-page
+description: Renders a plan file as one page and sends it to the user.
+argument-hint: "[path to the plan's JSON file]"
+allowed-tools: SendUserFile
+user-invocable: false
+---
+
+# A plan as a page
+
+{{#if claude}}
+!`node "${CLAUDE_PLUGIN_ROOT}/lib/shared/launch.mjs" --data "${CLAUDE_PLUGIN_DATA}" scripts/plan-page "$ARGUMENTS"`
+
+The line above is what the plan-page script printed. Act on it by what it
+reports:
+
+- **A problem in a plan this session wrote,** such as JSON that doesn't parse or
+  a source that couldn't be read: fix the plan and invoke this skill again
+  before you send the user anything.
+- **A page with no problem:** send the page with SendUserFile, with `display`
+  set to `render`, `status` set to `normal`, and a one-line caption giving the
+  title and the step counts from the line.
+- **Any other line:** give the user the line as it stands, and when it names a
+  page, send that page as above.
+
+The page is what this skill delivers, so publish it as an artifact only when the
+user asks for a link.
+{{else}}
+From the project being reviewed, run the bundled script with Node 22.6 or newer:
+
+`node --experimental-strip-types "<this skill directory>/../../scripts/plan-page.mts" --workspace-page "<skill arguments>"`
+
+Resolve the script from this SKILL.md. Pass the user’s entire argument as one
+argument. Return the generated HTML path as a clickable local link with the
+counts printed by the script. If the script reports a problem, give the reason;
+correct any mistake in a plan this session wrote before delivering it.
+{{/if}}

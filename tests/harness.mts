@@ -31,9 +31,8 @@ export interface HookRun {
 	readonly launcher: string;
 	readonly data: string;
 	/**
-	 * The child's own temp directory. Node and bun both read `TMPDIR`, `TEMP`
-	 * and `TMP` for it, so whatever state the entry keeps lands where the case
-	 * can see it, and never in the real temp directory.
+	 * The value of the child's temp variables. May be an unusable path when
+	 * testing how a hook reports a filesystem error.
 	 */
 	readonly temp: string;
 	/** The entry's path relative to the plugin directory, then its arguments. */
@@ -154,6 +153,7 @@ export function runHook(run: HookRun): Result {
 		process.execPath,
 		[run.launcher, "--data", run.data, ...run.argv],
 		{
+			cwd: FIXTURES,
 			input: run.stdin ?? JSON.stringify(run.input),
 			encoding: "utf8",
 			env: childEnv(run),
@@ -192,6 +192,7 @@ export function startHook(run: HookRun): Started {
 		process.execPath,
 		[run.launcher, "--data", run.data, ...run.argv],
 		{
+			cwd: FIXTURES,
 			env: childEnv(run),
 			// A process group of its own, which is what `killTree` signals to
 			// reach the entry under the launcher. The run leaves the terminal's

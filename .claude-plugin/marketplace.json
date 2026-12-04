@@ -7,17 +7,17 @@
 	"plugins": [
 		{
 			"name": "den",
-			"source": "./plugins/den",
+			"source": "./dist/claude/den",
 			"description": "Coordinated agent workflow and craft skills."
 		},
 		{
 			"name": "context-budget",
-			"source": "./plugins/context-budget",
+			"source": "./dist/claude/context-budget",
 			"description": "Per-model context notices that get the agent recommending /compact before auto-compact picks the moment itself, and a guard on resuming large or cold subagents."
 		},
 		{
 			"name": "model-prompts",
-			"source": "./plugins/model-prompts",
+			"source": "./dist/claude/model-prompts",
 			"description": "Injects the prompts configured for the active model into the main session's context, at session start and on a mid-session model switch, so a model-specific rule follows the model rather than the project."
 		}
 	]

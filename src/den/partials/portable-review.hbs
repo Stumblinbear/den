@@ -1,0 +1,28 @@
+Run the following script from the project with the arguments below as JSON.
+Use `-` to read JSON from standard input, or keep the arguments and replies in a
+Git-ignored location. Resolve the script relative to this installed skill:
+
+```
+node "<skill directory>/../../scripts/review.mjs" start {{kind}} "<args.json>"
+```
+
+For each request returned, launch its named standing role in a fresh context.
+{{#if codex}}
+Use the requested `agent_type`. Select a fresh context explicitly when the
+spawn tool offers a context option (`fork_turns: "none"` on Codex Desktop).
+{{else}}
+Use `invoke_subagent` with the named plugin role and the inherited workspace.
+Each launch gets only its own request.
+{{/if}}
+Send the generated message verbatim. Save its response as JSON (a JSON string
+for a text-only role). Submit it with the returned run directory and request ID:
+
+```
+node "<skill directory>/../../scripts/review.mjs" submit "<run>" "<request ID>" "<response.json>"
+```
+
+Run subsequent calls from the same writable checkout. Continue until the runner
+returns a result, then invoke Den’s triage skill.
+Show the linked findings page and summarize only items needing a ruling. If a
+role is unavailable or returns an invalid report, report the incomplete run.
+`next "<run>"` retrieves the pending request or completed result after a pause. If that request already has a running agent, wait for its reply.

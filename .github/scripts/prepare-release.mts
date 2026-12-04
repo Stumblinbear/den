@@ -5,7 +5,7 @@
 //
 //   node --experimental-strip-types prepare-release.mts --plugin den --version 1.2.3
 //
-// The plugin names a directory under plugins/, and is also the tag prefix:
+// The plugin names a directory under src/, and is also the tag prefix:
 // every plugin in this repository is versioned and tagged on its own.
 //
 // Exits non-zero, touching nothing, when the Unreleased section is empty, the
@@ -80,8 +80,8 @@ if (next === null) {
 	fail("pass --version MAJOR.MINOR.PATCH");
 }
 
-const MANIFEST = `plugins/${plugin}/.claude-plugin/plugin.json`;
-const CHANGELOG = `plugins/${plugin}/CHANGELOG.md`;
+const MANIFEST = `src/${plugin}/.claude-plugin/plugin.json`;
+const CHANGELOG = `src/${plugin}/CHANGELOG.md`;
 
 const manifest = JSON.parse(readFileSync(MANIFEST, "utf8")) as Record<
 	string,

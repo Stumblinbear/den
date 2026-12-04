@@ -1,0 +1,12 @@
+{
+	"name": "den",
+	"plugins": [
+		{
+			"name": "den",
+			"source": {
+				"source": "local",
+				"path": "./dist/codex/den"
+			}
+		}
+	]
+}

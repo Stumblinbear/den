@@ -1,0 +1,27 @@
+{
+	"den-reminders": {
+		"PostToolUse": [
+			{
+				"matcher": "^(invoke_subagent|edit_file|write_file)$",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "node ./hooks/events.mjs"
+					}
+				]
+			}
+		],
+		"PreInvocation": [
+			{
+				"type": "command",
+				"command": "node ./hooks/events.mjs"
+			}
+		],
+		"Stop": [
+			{
+				"type": "command",
+				"command": "node ./hooks/events.mjs"
+			}
+		]
+	}
+}

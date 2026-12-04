@@ -6,9 +6,9 @@
 //   node scripts/wrap-markdown.mts [files...]           wrap
 //   node scripts/wrap-markdown.mts --check [files...]   list what is unwrapped and exit non-zero
 //
-// With no files, every tracked `.md` file is wrapped.
+// With no files, wrap the checkout's Markdown sources and Handlebars templates.
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
@@ -31,6 +31,8 @@ function isVerbatim(line: string): boolean {
 		trimmed.startsWith(">") ||
 		trimmed.startsWith("<") ||
 		trimmed.startsWith("!`") ||
+		trimmed.includes("{{") ||
+		trimmed.includes("}}") ||
 		/^\[[^\]]+\]:\s/.test(trimmed) ||
 		/^([-*_])(\s*\1){2,}\s*$/.test(trimmed)
 	);
@@ -230,21 +232,36 @@ function wrapMarkdown(source: string): string {
 	return output.join("\n");
 }
 
-function trackedMarkdown(): string[] {
-	return execFileSync("git", ["ls-files", "-z", "--", "*.md"], {
-		cwd: ROOT,
-		encoding: "utf8",
-	})
+function checkoutMarkdown(): string[] {
+	return execFileSync(
+		"git",
+		[
+			"ls-files",
+			"-coz",
+			"--exclude-standard",
+			"--",
+			"*.md",
+			"*.md.hbs",
+			":!dist/**",
+		],
+		{
+			cwd: ROOT,
+			encoding: "utf8",
+		},
+	)
 		.split("\0")
-		.filter((file) => file !== "");
+		.filter((file) => file !== "" && existsSync(join(ROOT, file)));
 }
 
 const args = process.argv.slice(2);
 const check = args[0] === "--check";
 const given = check ? args.slice(1) : args;
 // A licence is third-party text, kept exactly as it was shipped.
-const files = (given.length > 0 ? given : trackedMarkdown()).filter(
-	(file) => file.endsWith(".md") && !/LICEN[CS]E/i.test(file),
+const files = (given.length > 0 ? given : checkoutMarkdown()).filter(
+	(file) =>
+		!file.startsWith("dist/") &&
+		/\.md(?:\.hbs)?$/.test(file) &&
+		!/LICEN[CS]E/i.test(file),
 );
 const unwrapped: string[] = [];
 

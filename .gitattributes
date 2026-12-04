@@ -1,3 +1,9 @@
 # Git runs the hooks through `sh`, which chokes on CRLF, so they stay LF on
 # every checkout regardless of `core.autocrlf`.
 .githooks/** text eol=lf
+
+# The build checks package contents byte for byte, including the shared
+# runtime copied out of lib/. Keep text consistent across checkout platforms.
+lib/** text=auto eol=lf
+src/** text=auto eol=lf
+dist/** text=auto eol=lf

@@ -1,0 +1,748 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "plan.schema.json",
+	"title": "Plan",
+	"description": "A task's plan, written by following the planning skill and rendered for the user by lib/plan/viewer.html. Text the schema marks as markdown, by a $ref to #/$defs/markdown directly or through another definition, takes CommonMark, and raw HTML in it is shown as text, not rendered. Leave out every field whose description says the generator fills it in: the page generator writes those when it makes the page.",
+	"type": "object",
+	"additionalProperties": false,
+	"required": ["title", "problem", "goal", "steps"],
+	"properties": {
+		"title": {
+			"type": "string",
+			"description": "The plan's name, a few words."
+		},
+		"problem": {
+			"$ref": "#/$defs/markdown",
+			"description": "One paragraph: what is wrong today and why it matters."
+		},
+		"goal": {
+			"$ref": "#/$defs/markdown",
+			"description": "What the change is for, in the user's terms."
+		},
+		"doneWhen": {
+			"type": "array",
+			"items": {
+				"$ref": "#/$defs/markdown"
+			},
+			"description": "What must be true for the whole plan to be done."
+		},
+		"notDoing": {
+			"type": "array",
+			"items": {
+				"$ref": "#/$defs/markdown"
+			},
+			"description": "What is deliberately out of scope."
+		},
+		"constraints": {
+			"type": "array",
+			"items": {
+				"$ref": "#/$defs/markdown"
+			},
+			"description": "Limits every step must respect."
+		},
+		"survey": {
+			"type": "array",
+			"items": {
+				"$ref": "#/$defs/fact"
+			},
+			"description": "Facts about the code and its dependencies that the plan is built on. Steps refer to them with fact blocks."
+		},
+		"decisions": {
+			"$ref": "#/$defs/decisions",
+			"description": "Decisions that apply to the whole plan rather than one step."
+		},
+		"proposals": {
+			"$ref": "#/$defs/proposals",
+			"description": "Proposals that apply to the whole plan rather than one step."
+		},
+		"steps": {
+			"type": "array",
+			"minItems": 1,
+			"items": {
+				"$ref": "#/$defs/step"
+			},
+			"description": "The plan's steps. List each step after every step named in its after. Other fields name a step by its id."
+		}
+	},
+	"$defs": {
+		"markdown": {
+			"type": "string"
+		},
+		"lineRange": {
+			"type": "array",
+			"prefixItems": [
+				{
+					"type": "integer",
+					"minimum": 1
+				},
+				{
+					"type": "integer",
+					"minimum": 1
+				}
+			],
+			"minItems": 2,
+			"maxItems": 2,
+			"description": "[first, last], 1-based and inclusive."
+		},
+		"openId": {
+			"type": "string",
+			"pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+			"description": "A short snake_case name the agent chooses for the question, usually the key the decision will have once it is answered, such as eviction_policy."
+		},
+		"agentId": {
+			"type": "string",
+			"pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+			"description": "A short snake_case name the agent chooses for the choice, such as key_format."
+		},
+		"stepId": {
+			"type": "string",
+			"pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+			"description": "A short snake_case name the agent chooses for the step, such as cache_persistence."
+		},
+		"factId": {
+			"type": "string",
+			"pattern": "^F[0-9]+$"
+		},
+		"step": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["id", "title", "status", "summary", "gate"],
+			"properties": {
+				"id": {
+					"$ref": "#/$defs/stepId",
+					"description": "Unique across the plan's steps, survey facts, open questions and proposals."
+				},
+				"title": {
+					"type": "string"
+				},
+				"after": {
+					"type": "array",
+					"uniqueItems": true,
+					"items": {
+						"$ref": "#/$defs/stepId"
+					},
+					"description": "The steps that must land before this one starts, each listed earlier in the plan. A step with none can start at once, alongside every other step with none."
+				},
+				"status": {
+					"enum": ["pending", "inProgress", "committed"]
+				},
+				"cut": {
+					"type": "object",
+					"additionalProperties": false,
+					"required": ["reason"],
+					"description": "Why this step is separate from the steps it comes after. A step with no after has no cut.",
+					"properties": {
+						"test": {
+							"enum": ["teaches", "oneRead"],
+							"description": "teaches: landing a step this one comes after teaches what this one should be. oneRead: this step and a step it comes after are too big together for one read."
+						},
+						"reason": {
+							"$ref": "#/$defs/markdown"
+						}
+					}
+				},
+				"resolvesRisk": {
+					"$ref": "#/$defs/markdown",
+					"description": "The risk this step resolves, stated as what could turn out to be wrong, such as \"the cache key may not survive a process restart\"."
+				},
+				"summary": {
+					"$ref": "#/$defs/markdown",
+					"description": "Two to four sentences on what the step does. Put detail about types in afterItLands."
+				},
+				"afterItLands": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/block"
+					},
+					"description": "Once the step lands: what each type it touches has become, what it has removed, and where the removed things still appear. Blocks of any kind."
+				},
+				"gate": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/markdown"
+					},
+					"description": "What must be true for this step to be done."
+				},
+				"proposedChange": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/block"
+					},
+					"description": "The change for the user to review: diffs, sketches and anything that explains them, in reading order."
+				},
+				"reliesOn": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/reliesOnItem"
+					},
+					"description": "What the step relies on, in reading order: survey facts, each with the evidence this step needs, and any other block, with a caption saying why the step relies on it."
+				},
+				"decisions": {
+					"$ref": "#/$defs/decisions",
+					"description": "Decisions only this step relies on. A decision that a later step must also follow goes in the plan's decisions."
+				},
+				"proposals": {
+					"$ref": "#/$defs/proposals"
+				}
+			}
+		},
+		"decisions": {
+			"type": "object",
+			"additionalProperties": false,
+			"properties": {
+				"open": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/openQuestion"
+					},
+					"description": "Choices still waiting on the user."
+				},
+				"user": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/userDecision"
+					},
+					"description": "Choices the user made, and implementation shapes the user sketched."
+				}
+			}
+		},
+		"proposals": {
+			"type": "array",
+			"items": {
+				"$ref": "#/$defs/agentProposal"
+			},
+			"description": "Calls the agent made."
+		},
+		"openQuestion": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["id", "question"],
+			"properties": {
+				"id": {
+					"$ref": "#/$defs/openId",
+					"description": "Unique across the plan. Usually the key the decision will have once it is answered."
+				},
+				"question": {
+					"$ref": "#/$defs/markdown"
+				},
+				"gitPath": {
+					"type": "string",
+					"description": "The file or folder the answer lands in, relative to the repo root. The page warns about a 'now' question that has none."
+				},
+				"when": {
+					"enum": ["now", "trial"],
+					"default": "now",
+					"description": "trial: the user judges it by eye when the step is tried, not before."
+				}
+			}
+		},
+		"agentProposal": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["id", "choice", "status"],
+			"properties": {
+				"id": {
+					"$ref": "#/$defs/agentId",
+					"description": "Unique across the plan's open questions and proposals; the name of the choice."
+				},
+				"choice": {
+					"$ref": "#/$defs/markdown",
+					"description": "What the agent chose."
+				},
+				"over": {
+					"$ref": "#/$defs/markdown",
+					"description": "The alternative the agent weighed and passed over. Leave it out when none was weighed. The page shows it after the word 'over'."
+				},
+				"why": {
+					"$ref": "#/$defs/markdown"
+				},
+				"status": {
+					"enum": [
+						"notRaised",
+						"noObjection",
+						"leftToAgent",
+						"approved",
+						"objected"
+					],
+					"description": "notRaised: the user hasn't yet replied after seeing it. noObjection: the user has replied after seeing it, and didn't object. leftToAgent: left to the implementer to decide in the code. approved and objected: the user's answer. Either answer keeps it a proposal: a recommendation the user accepted is marked approved here, and never moved to the decisions."
+				}
+			}
+		},
+		"userDecision": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["key", "why"],
+			"properties": {
+				"key": {
+					"type": "string",
+					"description": "A snake_case name for the decision, such as cache_location."
+				},
+				"choice": {
+					"$ref": "#/$defs/markdown",
+					"description": "The outcome the user chose, described as what they will observe. Leave the mechanism out of it, even one the agent offered and the user said yes to."
+				},
+				"sketch": {
+					"$ref": "#/$defs/markdown",
+					"description": "An implementation shape the user suggested, written in place of choice. The page marks it as a sketch."
+				},
+				"why": {
+					"$ref": "#/$defs/markdown",
+					"description": "The user's reason. The implementer weighs the decision by it."
+				},
+				"over": {
+					"$ref": "#/$defs/markdown",
+					"description": "What the user weighed and rejected. Leave it out when nothing was weighed. The page shows it after the word 'over'."
+				},
+				"decided": {
+					"type": "string",
+					"description": "The date it was decided, in ISO format. It is kept for the implementer, and the page doesn't show it."
+				}
+			},
+			"oneOf": [
+				{
+					"required": ["choice"]
+				},
+				{
+					"required": ["sketch"]
+				}
+			]
+		},
+		"fact": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["id", "claim"],
+			"properties": {
+				"id": {
+					"$ref": "#/$defs/factId",
+					"description": "Unique across the plan. Never reuse an id, even one whose fact was removed."
+				},
+				"claim": {
+					"$ref": "#/$defs/markdown"
+				},
+				"evidence": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/leafBlock"
+					}
+				}
+			}
+		},
+		"blockCommon": {
+			"type": "object",
+			"properties": {
+				"caption": {
+					"$ref": "#/$defs/markdown",
+					"description": "The sentence that introduces the block."
+				},
+				"about": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/openId"
+					},
+					"description": "Open questions this block is about. The page shows them on the block as well as in the Decisions box."
+				}
+			}
+		},
+		"block": {
+			"description": "Any kind of block. A row or fact block can hold leaf blocks, one level deep.",
+			"oneOf": [
+				{
+					"$ref": "#/$defs/textBlock"
+				},
+				{
+					"$ref": "#/$defs/codeBlock"
+				},
+				{
+					"$ref": "#/$defs/diffBlock"
+				},
+				{
+					"$ref": "#/$defs/sketchBlock"
+				},
+				{
+					"$ref": "#/$defs/listBlock"
+				},
+				{
+					"$ref": "#/$defs/tableBlock"
+				},
+				{
+					"$ref": "#/$defs/imageBlock"
+				},
+				{
+					"$ref": "#/$defs/factBlock"
+				},
+				{
+					"$ref": "#/$defs/rowBlock"
+				}
+			]
+		},
+		"leafBlock": {
+			"description": "Any kind of block except row and fact.",
+			"oneOf": [
+				{
+					"$ref": "#/$defs/textBlock"
+				},
+				{
+					"$ref": "#/$defs/codeBlock"
+				},
+				{
+					"$ref": "#/$defs/diffBlock"
+				},
+				{
+					"$ref": "#/$defs/sketchBlock"
+				},
+				{
+					"$ref": "#/$defs/listBlock"
+				},
+				{
+					"$ref": "#/$defs/tableBlock"
+				},
+				{
+					"$ref": "#/$defs/imageBlock"
+				}
+			]
+		},
+		"textBlock": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["kind", "markdown"],
+			"properties": {
+				"kind": {
+					"const": "text"
+				},
+				"caption": {
+					"$ref": "#/$defs/blockCommon/properties/caption"
+				},
+				"about": {
+					"$ref": "#/$defs/blockCommon/properties/about"
+				},
+				"markdown": {
+					"$ref": "#/$defs/markdown"
+				}
+			}
+		},
+		"codeBlock": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["kind", "from"],
+			"description": "Existing code, shown exactly. Use sketch for code that is not exact.",
+			"properties": {
+				"kind": {
+					"const": "code"
+				},
+				"caption": {
+					"$ref": "#/$defs/blockCommon/properties/caption"
+				},
+				"about": {
+					"$ref": "#/$defs/blockCommon/properties/about"
+				},
+				"lang": {
+					"type": "string",
+					"description": "Defaults to the file extension."
+				},
+				"label": {
+					"type": "string",
+					"description": "What the block's header shows instead of the path, such as 'serde_json 1.0.128 · src/de.rs'."
+				},
+				"from": {
+					"oneOf": [
+						{
+							"type": "object",
+							"additionalProperties": false,
+							"required": ["gitPath", "lines"],
+							"description": "A file in the repo. The generator reads it from disk when it makes the page, or from git at commit when one is given.",
+							"properties": {
+								"gitPath": {
+									"type": "string",
+									"description": "Relative to the repo root."
+								},
+								"lines": {
+									"$ref": "#/$defs/lineRange"
+								},
+								"commit": {
+									"type": "string"
+								}
+							}
+						},
+						{
+							"type": "object",
+							"additionalProperties": false,
+							"required": ["absolutePath", "lines"],
+							"description": "Any file on disk, such as a dependency's source in Cargo's registry.",
+							"properties": {
+								"absolutePath": {
+									"type": "string"
+								},
+								"lines": {
+									"$ref": "#/$defs/lineRange"
+								}
+							}
+						},
+						{
+							"type": "object",
+							"additionalProperties": false,
+							"required": ["text"],
+							"description": "Code pasted as-is.",
+							"properties": {
+								"text": {
+									"type": "string"
+								},
+								"firstLine": {
+									"type": "integer",
+									"minimum": 1,
+									"description": "The number to give the first line. Without it, the lines are shown without numbers."
+								}
+							}
+						}
+					]
+				},
+				"resolved": {
+					"type": "object",
+					"additionalProperties": false,
+					"required": ["text"],
+					"description": "Filled in by the generator for gitPath and absolutePath sources.",
+					"properties": {
+						"text": {
+							"type": "string"
+						},
+						"firstLine": {
+							"type": "integer",
+							"minimum": 1
+						}
+					}
+				},
+				"error": {
+					"type": "string",
+					"description": "Filled in by the generator when the source could not be read."
+				}
+			}
+		},
+		"diffBlock": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["kind", "gitPath", "patch"],
+			"description": "An exact change to one file, as unified diff text. A diff block never holds more than one file.",
+			"properties": {
+				"kind": {
+					"const": "diff"
+				},
+				"caption": {
+					"$ref": "#/$defs/blockCommon/properties/caption"
+				},
+				"about": {
+					"$ref": "#/$defs/blockCommon/properties/about"
+				},
+				"gitPath": {
+					"type": "string",
+					"description": "The one file this diff changes, relative to the repo root."
+				},
+				"label": {
+					"type": "string",
+					"description": "What the block's header shows instead of the path."
+				},
+				"patch": {
+					"type": "string"
+				}
+			}
+		},
+		"sketchBlock": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["kind", "gitPath", "text"],
+			"description": "The shape of a change to one file, not exact code. A sketch block never holds more than one file. Lines that start with + or - are shown as added or removed.",
+			"properties": {
+				"kind": {
+					"const": "sketch"
+				},
+				"caption": {
+					"$ref": "#/$defs/blockCommon/properties/caption"
+				},
+				"about": {
+					"$ref": "#/$defs/blockCommon/properties/about"
+				},
+				"gitPath": {
+					"type": "string",
+					"description": "The one file this sketch changes, relative to the repo root. It may not exist yet."
+				},
+				"lang": {
+					"type": "string"
+				},
+				"text": {
+					"type": "string"
+				}
+			}
+		},
+		"listBlock": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["kind", "items"],
+			"properties": {
+				"kind": {
+					"const": "list"
+				},
+				"caption": {
+					"$ref": "#/$defs/blockCommon/properties/caption"
+				},
+				"about": {
+					"$ref": "#/$defs/blockCommon/properties/about"
+				},
+				"items": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/markdown"
+					}
+				}
+			}
+		},
+		"tableBlock": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["kind", "columns", "rows"],
+			"properties": {
+				"kind": {
+					"const": "table"
+				},
+				"caption": {
+					"$ref": "#/$defs/blockCommon/properties/caption"
+				},
+				"about": {
+					"$ref": "#/$defs/blockCommon/properties/about"
+				},
+				"columns": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"type": "array",
+						"items": {
+							"$ref": "#/$defs/markdown"
+						}
+					}
+				}
+			}
+		},
+		"imageBlock": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["kind", "alt"],
+			"properties": {
+				"kind": {
+					"const": "image"
+				},
+				"caption": {
+					"$ref": "#/$defs/blockCommon/properties/caption"
+				},
+				"about": {
+					"$ref": "#/$defs/blockCommon/properties/about"
+				},
+				"gitPath": {
+					"type": "string"
+				},
+				"absolutePath": {
+					"type": "string"
+				},
+				"alt": {
+					"type": "string"
+				},
+				"resolved": {
+					"type": "object",
+					"additionalProperties": false,
+					"required": ["src"],
+					"description": "Filled in by the generator, usually as a data: URI.",
+					"properties": {
+						"src": {
+							"type": "string"
+						}
+					}
+				},
+				"error": {
+					"type": "string",
+					"description": "Filled in by the generator when the image could not be read."
+				}
+			},
+			"oneOf": [
+				{
+					"required": ["gitPath"]
+				},
+				{
+					"required": ["absolutePath"]
+				}
+			]
+		},
+		"factBlock": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["kind", "id"],
+			"description": "A survey fact this step relies on. The page shows the fact's claim, and under it the evidence given here: the evidence this step needs.",
+			"properties": {
+				"kind": {
+					"const": "fact"
+				},
+				"caption": {
+					"$ref": "#/$defs/blockCommon/properties/caption"
+				},
+				"about": {
+					"$ref": "#/$defs/blockCommon/properties/about"
+				},
+				"id": {
+					"$ref": "#/$defs/factId"
+				},
+				"evidence": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/leafBlock"
+					}
+				}
+			}
+		},
+		"rowBlock": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["kind", "blocks"],
+			"description": "Two or more blocks side by side on wide screens.",
+			"properties": {
+				"kind": {
+					"const": "row"
+				},
+				"caption": {
+					"$ref": "#/$defs/blockCommon/properties/caption"
+				},
+				"about": {
+					"$ref": "#/$defs/blockCommon/properties/about"
+				},
+				"blocks": {
+					"type": "array",
+					"minItems": 2,
+					"items": {
+						"$ref": "#/$defs/leafBlock"
+					}
+				}
+			}
+		},
+		"reliesOnItem": {
+			"description": "A survey fact, or any other block with a caption saying why the step relies on it.",
+			"allOf": [
+				{
+					"$ref": "#/$defs/block"
+				},
+				{
+					"if": {
+						"properties": {
+							"kind": {
+								"const": "fact"
+							}
+						},
+						"required": ["kind"]
+					},
+					"then": true,
+					"else": {
+						"required": ["caption"]
+					}
+				}
+			]
+		}
+	}
+}

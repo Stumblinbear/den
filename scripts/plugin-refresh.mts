@@ -1,10 +1,10 @@
-// Refreshes the installed copy of one plugin from this checkout. Claude Code
+// Refreshes the installed copy of one plugin from dist/claude. Claude Code
 // installs a plugin as a version-keyed copy under its cache, `update` does
 // nothing while the version stands, and `uninstall` deletes the plugin's data
 // directory with the user's configuration in it. Copying over the cached
 // files is the refresh that keeps both; `/reload-plugins` then reads them.
 //
-//   node scripts/plugin-refresh.mts <plugin>
+//   npm run plugin-refresh -- <plugin>
 import {
 	cpSync,
 	existsSync,
@@ -39,7 +39,7 @@ if (plugin === undefined || plugin === "") {
 	process.exit(2);
 }
 
-const source = join(ROOT, "plugins", plugin);
+const source = join(ROOT, "dist", "claude", plugin);
 
 if (!existsSync(join(source, ".claude-plugin", "plugin.json"))) {
 	process.stderr.write(`${plugin}: no plugin at ${source}

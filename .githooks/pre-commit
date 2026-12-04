@@ -39,12 +39,13 @@ node_modules/.bin/tsc --noEmit
 node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/plugin-lib.mts --check
 
 # The same for the implementer's effort variants, which `npm run agent-variants`
-# writes from `plugins/den/agents/implementer.md`.
+# writes from `src/den/agents/implementer.md`.
 node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/agent-variants.mts --check
+node scripts/build.mjs --check
 
 # Markdown wrapped at 80 columns, checked on the staged files as they are on
 # disk, the way Biome reads them above. `npm run fix` wraps them.
-staged_markdown=$(git diff --cached --name-only --diff-filter=ACMR -- '*.md')
+staged_markdown=$(git diff --cached --name-only --diff-filter=ACMR -- '*.md' '*.md.hbs' ':!dist/**')
 if [ -n "$staged_markdown" ]; then
   # shellcheck disable=SC2086 # one path per word; den's paths hold no spaces
   node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/wrap-markdown.mts --check $staged_markdown

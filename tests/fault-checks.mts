@@ -12,10 +12,7 @@ import { fixtureDir, type Result } from "./harness.mts";
 
 export interface FaultChecks {
 	/**
-	 * The plugin copied somewhere `smol-toml` cannot be resolved, so the
-	 * dynamic import throws wherever the copy is run from, which is the
-	 * `parser` class. The launcher of that copy, for a case to run instead of
-	 * the installed one.
+	 * The launcher of a plugin whose installed parser has no entry point.
 	 */
 	withoutParser(): string;
 	/** Asserts that the run reported a fault, whatever the report says. */
@@ -42,6 +39,14 @@ function withoutParser(dir: string): string {
 	const copy = fixtureDir("no-parser");
 
 	writeFileSync(join(copy, "package.json"), JSON.stringify({ type: "module" }));
+	// An ancestor of the OS temp directory can supply its own smol-toml.
+	// Resolve this fixture's package first and make its import fail on both runtimes.
+	const parser = join(copy, "node_modules", "smol-toml");
+	mkdirSync(parser, { recursive: true });
+	writeFileSync(
+		join(parser, "package.json"),
+		JSON.stringify({ name: "smol-toml", exports: "./missing.js" }),
+	);
 	copySources(copy, dir, "hooks");
 	copySources(copy, dir, "lib");
 	copySources(copy, dir, join("lib", "shared"));

@@ -12,7 +12,7 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const AGENTS = join(ROOT, "plugins", "den", "agents");
+const AGENTS = join(ROOT, "src", "den", "agents");
 
 const SOURCE = "implementer";
 
