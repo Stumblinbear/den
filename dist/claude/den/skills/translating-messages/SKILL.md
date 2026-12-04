@@ -25,6 +25,16 @@ as a maximum length. A limit you only suspect doesn't change the translation:
 keep the natural wording and mention the suspected limit in your report, rather
 than bending the wording around a limit that may not exist.
 
+## Match the register, not only the pronoun
+
+Choosing the right pronoun of address is not enough on its own: a translation
+can use an informal "you" and still read like formal written prose. When the
+source is conversational, write the way people actually talk in the target
+language: active voice, spoken tenses, and everyday words instead of
+nominalizations, passive constructions, or stiff formal compounds. The reader of
+a casual tip or thank-you message should hear a person talking to them, not a
+manual.
+
 ## Terms from a domain the project doesn't own
 
 When a message is about something the project doesn't own, such as another
