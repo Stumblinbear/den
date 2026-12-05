@@ -9,6 +9,9 @@ minor bump may change behavior.
 
 ### Added
 - Den distributions for Codex and Antigravity, alongside the Claude marketplace.
+- A `localization-guidelines` skill, which researches a target locale's
+  conventions and domain terminology to write a project localization guide
+  before translating.
 
 ### Changed
 - The lead invokes triage afresh for every implementer report and review return,
@@ -17,6 +20,8 @@ minor bump may change behavior.
   the plan file.
 - Review agents inspect the requested range themselves, including untracked
   files in working-tree reviews.
+- `translating-messages` tells localizers to match conversational register in
+  the target language, not only the pronoun of address.
 
 ## [0.12.0] - 2026-12-02
 
